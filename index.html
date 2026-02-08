@@ -1,0 +1,1357 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>منظومة إدارة المصانع - النسخة الاحترافية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #1e3799;
+        --secondary: #eb2f06;
+        --success: #079992;
+        --warning: #fa983a;
+        --info: #0a3d62;
+        --cloud: #6c5ce7;
+        --bg: #f1f2f6;
+        --text: #2f3542;
+        --muted: #747d8c;
+        --surface: rgba(255, 255, 255, 0.95);
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        --radius: 16px;
+      }
+
+      * {
+        box-sizing: border-box;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      body {
+        font-family: "Tajawal", sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 0;
+        line-height: 1.6;
+      }
+
+      /* Login Screen */
+      #loginOverlay {
+        position: fixed;
+        inset: 0;
+        background: linear-gradient(135deg, var(--primary), var(--info));
+        z-index: 9999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        backdrop-filter: blur(10px);
+      }
+      .login-card {
+        background: var(--surface);
+        padding: 40px;
+        border-radius: var(--radius);
+        width: 380px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        text-align: center;
+      }
+      .login-card h2 {
+        margin-bottom: 25px;
+        font-weight: 800;
+        color: var(--primary);
+      }
+
+      /* Main container */
+      .container {
+        max-width: 1400px;
+        margin: 20px auto;
+        padding: 20px;
+        display: none; /* Controlled by JS */
+      }
+
+      /* Header Styling */
+      .header-controls {
+        background: var(--surface);
+        padding: 15px 25px;
+        border-radius: var(--radius);
+        margin-bottom: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+
+      /* Navigation Tabs */
+      .nav-tabs {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 30px;
+        background: rgba(0, 0, 0, 0.03);
+        padding: 8px;
+        border-radius: 12px;
+      }
+      .nav-tabs button {
+        flex: 1;
+        background: transparent;
+        color: var(--muted);
+        border: none;
+        padding: 14px;
+        font-weight: 700;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .nav-tabs button.active {
+        background: var(--surface);
+        color: var(--primary);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      }
+
+      /* Statistics Cards */
+      .stats-bar {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .stat-item {
+        padding: 8px 15px;
+        border-radius: 10px;
+        color: white;
+        text-align: right;
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+      }
+      .stat-item:hover { transform: translateY(-3px); }
+      .stat-item::after {
+        content: "";
+        position: absolute;
+        top: -20%;
+        left: -10%;
+        width: 60px;
+        height: 60px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+      }
+      .stat-label {
+        font-size: 10px;
+        opacity: 0.9;
+        font-weight: 600;
+        margin-bottom: 1px;
+      }
+      .stat-value {
+        font-size: 16px;
+        font-weight: 900;
+      }
+
+      /* Sidebar & Main Grid */
+      .grid-main {
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: 30px;
+      }
+
+      .card {
+        background: var(--surface);
+        padding: 25px;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        margin-bottom: 25px;
+        border: 1px solid rgba(0, 0, 0, 0.02);
+      }
+      .card h3 {
+        margin-top: 0;
+        margin-bottom: 20px;
+        color: var(--primary);
+        font-size: 18px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .card h3::before {
+        content: "";
+        width: 4px;
+        height: 20px;
+        background: var(--primary);
+        border-radius: 10px;
+      }
+
+      /* Form Elements */
+      input,
+      select,
+      button {
+        width: 100%;
+        padding: 12px 18px;
+        margin: 8px 0;
+        border: 2px solid #edeff2;
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        outline: none;
+      }
+      input:focus,
+      select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(30, 55, 153, 0.1);
+      }
+      button {
+        cursor: pointer;
+        font-weight: 700;
+        border: none;
+        color: white;
+        background: var(--primary);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+      }
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+      button:active {
+        transform: translateY(0);
+      }
+
+      .btn-success {
+        background: var(--success);
+      }
+      .btn-danger {
+        background: var(--secondary);
+      }
+      .btn-warning {
+        background: var(--warning);
+      }
+      .btn-outline {
+        background: transparent;
+        color: var(--primary);
+        border: 2px solid var(--primary);
+      }
+
+      /* Table Styling */
+      .display-area {
+        background: transparent;
+      }
+      table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin-top: 15px;
+      }
+      th,
+      td {
+        padding: 16px;
+        text-align: center;
+        border-bottom: 1px solid #f1f2f6;
+      }
+      th {
+        background: #f8f9fa;
+        color: var(--info);
+        font-weight: 800;
+        text-transform: uppercase;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tr:hover td {
+        background-color: #f8f9fa;
+      }
+
+      /* Badges */
+      .badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 800;
+      }
+      .badge-success {
+        background: #e6fffb;
+        color: #079992;
+        border: 1px solid #b2f2bb;
+      }
+      .badge-warning {
+        background: #fff7e6;
+        color: #fa983a;
+        border: 1px solid #ffe58f;
+      }
+
+      .clickable-name {
+        color: var(--primary);
+        cursor: pointer;
+        font-weight: 700;
+      }
+      .clickable-name:hover {
+        text-decoration: underline;
+      }
+
+      /* Cart Area */
+      #cartArea {
+        background: #f9f9f9;
+        border: 2px dashed #d1d8e0;
+        padding: 15px;
+        border-radius: 12px;
+        margin: 15px 0;
+      }
+      #cartList li {
+        margin-bottom: 8px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      /* Logo Refinement */
+      #logoPreview {
+        max-height: 60px;
+        max-width: 150px;
+        display: block;
+        margin: 10px auto;
+        border-radius: 8px;
+        object-fit: contain;
+      }
+      #p_logo { 
+        max-height: 80px; 
+        max-width: 200px; 
+        object-fit: contain; 
+        margin-bottom: 10px;
+      }
+
+      /* Printing */
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+        #printArea {
+          display: block !important;
+          direction: rtl;
+          padding: 20px;
+        }
+        body {
+          background: white;
+          padding: 0;
+        }
+        table {
+          width: 100%;
+          border: 1px solid #000;
+        }
+        th,
+        td {
+          border: 1px solid #000;
+          padding: 10px;
+          color: black !important;
+        }
+      }
+
+      /* Utility */
+      .admin-only {
+        display: none;
+      }
+      .flex-row {
+        display: flex;
+        gap: 10px;
+      }
+      .text-primary {
+        color: var(--primary);
+      }
+      .font-bold {
+        font-weight: 800;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loginOverlay">
+      <div class="login-card">
+        <h2>تسجيل الدخول</h2>
+        <input type="text" id="userInp" placeholder="اسم المستخدم" />
+        <input type="password" id="passInp" placeholder="كلمة المرور" />
+        <button onclick="login()">دخول للمنظومة 🔓</button>
+        <div
+          id="cloudStatus"
+          style="font-size: 12px; color: var(--muted); margin-top: 15px"
+        >
+          جاري فحص السحابة...
+        </div>
+      </div>
+    </div>
+
+    <div class="container" id="mainApp">
+      <div class="header-controls no-print">
+        <div style="display: flex; gap: 15px; align-items: center">
+          <div
+            style="
+              background: var(--primary);
+              color: white;
+              padding: 10px;
+              border-radius: 10px;
+              font-weight: 900;
+              font-size: 20px;
+            "
+          >
+            TM
+          </div>
+          <input
+            type="text"
+            id="facName"
+            placeholder="اسم المصنع"
+            style="
+              width: 250px;
+              margin: 0;
+              border: none;
+              font-weight: 800;
+              color: var(--primary);
+              font-size: 18px;
+            "
+            onchange="saveSettings()"
+          />
+        </div>
+
+        <div style="flex: 1; text-align: center">
+          <div
+            class="admin-only"
+            style="
+              cursor: pointer;
+              display: inline-block;
+              background: #f1f2f6;
+              padding: 8px 20px;
+              border-radius: 30px;
+              font-weight: 800;
+              color: var(--success);
+            "
+            onclick="setGlobalSearch('')"
+          >
+            � الأرباح الصافية: <span id="s_profit">0</span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 15px; align-items: center">
+          <div
+            id="cloudIndicator"
+            style="
+              font-size: 12px;
+              font-weight: 700;
+              color: var(--success);
+              display: flex;
+              align-items: center;
+              gap: 5px;
+            "
+          >
+            <span
+              style="
+                width: 8px;
+                height: 8px;
+                background: currentColor;
+                border-radius: 50%;
+              "
+            ></span>
+            سحابة متصلة
+          </div>
+          <div
+            id="roleTag"
+            style="
+              background: var(--info);
+              color: white;
+              padding: 6px 15px;
+              border-radius: 20px;
+              font-size: 12px;
+              font-weight: 700;
+            "
+          ></div>
+          <button
+            onclick="logout()"
+            style="
+              background: var(--secondary);
+              width: auto;
+              padding: 8px 15px;
+              font-size: 12px;
+              border-radius: 20px;
+            "
+          >
+            خروج
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-bar no-print admin-only">
+        <div
+          class="stat-item"
+          style="background: linear-gradient(135deg, #1e3799, #4a69bd)"
+          onclick="setGlobalSearch('بيع')"
+        >
+          <div class="stat-label">💰 إجمالي المبيعات</div>
+          <div class="stat-value" id="s_sales">0</div>
+        </div>
+        <div
+          class="stat-item"
+          style="background: linear-gradient(135deg, #eb2f06, #f6b93b)"
+          onclick="setGlobalSearch('صرف')"
+        >
+          <div class="stat-label">💸 إجمالي المصاريف</div>
+          <div class="stat-value" id="s_expenses">0</div>
+        </div>
+        <div
+          class="stat-item"
+          style="background: linear-gradient(135deg, #079992, #38ada9)"
+          onclick="setGlobalSearch('قبض')"
+        >
+          <div class="stat-label">📥 إجمالي التحصيل</div>
+          <div class="stat-value" id="s_received">0</div>
+        </div>
+        <div
+          class="stat-item"
+          style="background: linear-gradient(135deg, #0a3d62, #3c6382)"
+          onclick="setGlobalSearch('debt_only')"
+        >
+          <div class="stat-label">⚖️ ديون مستحقة لنا</div>
+          <div class="stat-value" id="s_debts">0</div>
+        </div>
+      </div>
+
+      <div class="nav-tabs no-print">
+        <button id="tab1" class="active" onclick="switchTab('sales')">
+          🛒 حركة البيع والمالية
+        </button>
+        <button id="tab2" onclick="switchTab('factory')">
+          🏭 إدارة المصنع والمخزن
+        </button>
+      </div>
+
+      <div class="grid-main">
+        <div class="no-print">
+          <div id="salesSide">
+            <div class="card" style="border-top: 4px solid var(--success)">
+              <h3 id="formTitle">📝 حركة بيع / شراء</h3>
+              <input type="hidden" id="editIndex" value="-1" />
+              <input
+                type="text"
+                id="accName"
+                list="clientsList"
+                placeholder="اسم العميل"
+              />
+              <datalist id="clientsList"></datalist>
+              <select id="accType">
+                <option value="بيع">بيع لعميل</option>
+                <option value="شراء">شراء من مورد</option>
+              </select>
+              <select id="itemSel"></select>
+              <input type="number" id="accQty" placeholder="الكمية" />
+              <input type="number" id="accPrice" placeholder="السعر" />
+              <button
+                style="background: var(--primary)"
+                onclick="addItemToCart()"
+              >
+                ➕ إضافة الصنف للقائمة
+              </button>
+              <div
+                id="cartArea"
+                style="
+                  margin-top: 10px;
+                  border: 1px dashed #ccc;
+                  padding: 5px;
+                  border-radius: 6px;
+                  display: none;
+                "
+              >
+                <ul
+                  id="cartList"
+                  style="
+                    list-style: none;
+                    padding: 0;
+                    font-size: 12px;
+                    margin-bottom: 10px;
+                  "
+                ></ul>
+                <div
+                  id="cartTotal"
+                  style="
+                    font-weight: bold;
+                    text-align: center;
+                    border-top: 1px solid #eee;
+                    padding-top: 5px;
+                  "
+                ></div>
+              </div>
+              <button
+                class="btn-success"
+                id="mainActionBtn"
+                onclick="addInvoice()"
+              >
+                ✅ إصدار الحركة وحفظ الفاتورة
+              </button>
+              <button
+                id="cancelEditBtn"
+                class="btn-outline"
+                style="display: none"
+                onclick="cancelEdit()"
+              >
+                ✖️ إلغاء التعديل
+              </button>
+            </div>
+
+            <div class="card admin-only">
+              <h3>💰 سندات مالية</h3>
+              <input
+                type="text"
+                id="v_name"
+                list="clientsList"
+                placeholder="الاسم"
+              />
+              <input type="number" id="v_amount" placeholder="المبلغ" />
+              <input type="text" id="v_reason" placeholder="السبب / البيان" />
+              <div class="flex-row">
+                <button class="btn-success" onclick="addVoucher('قبض')">
+                  📥 سند قبض
+                </button>
+                <button class="btn-danger" onclick="addVoucher('صرف')">
+                  📤 سند صرف
+                </button>
+              </div>
+            </div>
+
+            <div
+              class="card admin-only"
+              style="border-top: 4px solid var(--warning)"
+            >
+              <h3>👤 رصيد افتتاحي لعميل</h3>
+              <input
+                type="text"
+                id="start_name"
+                list="clientsList"
+                placeholder="اسم العميل"
+              />
+              <input
+                type="number"
+                id="start_amount"
+                placeholder="المبلغ المستحق (دين)"
+              />
+              <button class="btn-warning" onclick="addOpeningBalance()">
+                ⚖️ إضافة رصيد سابق
+              </button>
+            </div>
+          </div>
+
+          <div id="factorySide" style="display: none">
+            <div
+              class="card admin-only"
+              style="border-top: 4px solid var(--cloud)"
+            >
+              <h3>☁️ المزامنة السحابية</h3>
+              <button
+                style="background: var(--cloud)"
+                onclick="loadFromCloud()"
+              >
+                🔄 تحديث من السحابة الآن
+              </button>
+              <div class="sync-info" id="lastSync">آخر مزامنة: -</div>
+            </div>
+
+            <div
+              class="card admin-only"
+              style="border-top: 4px solid var(--info)"
+            >
+              <h3>📦 إدارة المخزون</h3>
+              <input
+                type="text"
+                id="st_name"
+                list="itemsList"
+                placeholder="الصنف"
+              />
+              <datalist id="itemsList"></datalist>
+              <input type="number" id="st_qty" placeholder="الكمية" />
+              <input type="number" id="st_cost" placeholder="التكلفة" />
+              <button class="btn-success" onclick="addStock()">
+                📦 حفظ / تحديث المخزن
+              </button>
+            </div>
+
+            <div class="card admin-only">
+              <h3>🖼️ شعار المصنع</h3>
+              <input
+                type="file"
+                id="logoInp"
+                accept="image/*"
+                onchange="uploadLogo()"
+              />
+              <img id="logoPreview" />
+            </div>
+
+            <div
+              class="card admin-only"
+              style="border-top: 4px solid var(--danger)"
+            >
+              <h3>🔐 إعدادات الأمان</h3>
+              <label style="font-size: 12px; color: var(--primary)"
+                >كلمة مرور المدير الجديدة:</label
+              >
+              <input
+                type="password"
+                id="newAdminPass"
+                placeholder="اتركها فارغة لعدم التغيير"
+              />
+              <button
+                class="btn-blue"
+                style="background: var(--primary)"
+                onclick="updatePassword('admin')"
+              >
+              <button
+                class="btn-success"
+                onclick="updatePassword('admin')"
+              >
+                🔐 تحديث كلمة مرور المدير
+              </button>
+              <hr
+                style="margin: 15px 0; border: 0; border-top: 1px solid #eee"
+              />
+              <label style="font-size: 12px; color: var(--primary)"
+                >كلمة مرور الموظف الجديدة:</label
+              >
+              <input
+                type="password"
+                id="newStaffPass"
+                placeholder="تحديث باسورد الموظف أو العميل المذكور أعلاه"
+              />
+              <button
+                class="btn-warning"
+                onclick="updatePassword('staff')"
+              >
+                👤 تحديث كلمة مرور الموظف / العميل
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="display-area no-print">
+          <div id="factoryTable" style="display: none">
+            <div class="card">
+              <h3>📊 حالة المخزن (اضغط للتعديل)</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>الصنف</th>
+                    <th>الكمية</th>
+                    <th class="admin-only">التكلفة</th>
+                    <th class="admin-only">حذف</th>
+                  </tr>
+                </thead>
+                <tbody id="stockTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="salesTable">
+            <div class="card">
+              <h3>📑 السجل المالي</h3>
+              <div style="display: flex; gap: 5px; flex-wrap: wrap">
+                <input
+                  type="text"
+                  id="search"
+                  oninput="render()"
+                  placeholder="ابحث عن اسم العميل..."
+                  style="flex: 2"
+                />
+                <button
+                  class="admin-only btn-success"
+                  onclick="printStatement('detailed')"
+                  style="flex: 1"
+                >
+                  📄 كشف تفصيلي
+                </button>
+                <button
+                  class="admin-only btn-outline"
+                  onclick="printStatement('general')"
+                  style="flex: 1"
+                >
+                  📑 كشف عام
+                </button>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>التاريخ</th>
+                    <th>النوع</th>
+                    <th>البيان</th>
+                    <th>الاسم</th>
+                    <th>مدين</th>
+                    <th>دائن</th>
+                    <th>الحالة</th>
+                    <th>أدوات</th>
+                  </tr>
+                </thead>
+                <tbody id="logsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="printArea">
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          border-bottom: 2px solid #333;
+          padding-bottom: 10px;
+          margin-bottom: 20px;
+        "
+      >
+        <img id="p_logo" />
+        <div style="text-align: left">
+          <h1 id="p_facName" style="margin: 0"></h1>
+          <p
+            id="p_reportType"
+            style="font-size: 18px; font-weight: bold; margin: 5px 0"
+          ></p>
+        </div>
+      </div>
+      <div id="p_details" style="margin-bottom: 20px"></div>
+      <table id="p_table"></table>
+      <div id="p_footer" style="margin-top: 20px; text-align: left"></div>
+    </div>
+
+    <script>
+      const DB_URL =
+        "https://myfactorysystem-default-rtdb.europe-west1.firebasedatabase.app/.json";
+
+      let stock = JSON.parse(localStorage.getItem("f_stk_v10")) || {};
+      let logs = JSON.parse(localStorage.getItem("f_lgs_v10")) || [];
+      let settings = JSON.parse(localStorage.getItem("f_settings_v10")) || {
+        name: "مصنع النموذج",
+        logo: "bright.jpeg",
+      };
+      if (!settings.logo) settings.logo = "bright.jpeg";
+      let passwords = JSON.parse(localStorage.getItem("f_pass_v10")) || {
+        admin: "admin123",
+        staff: "123",
+        client_passwords: {},
+      };
+      let currentUser = null;
+      let cart = [];
+
+      async function syncToCloud() {
+        const indicator = document.getElementById("cloudIndicator");
+        if (indicator) {
+          indicator.innerText = "🔄 جاري المزامنة...";
+          indicator.style.color = "#f39c12";
+        }
+        try {
+          await fetch(DB_URL, {
+            method: "PUT",
+            body: JSON.stringify({ stock, logs, settings, passwords }),
+          });
+          if (indicator) {
+            indicator.innerText = "● سحابة متصلة";
+            indicator.style.color = "#2ecc71";
+          }
+          document.getElementById("lastSync").innerText =
+            "آخر مزامنة: " + new Date().toLocaleTimeString();
+        } catch (e) {
+          if (indicator) {
+            indicator.innerText = "○ خطأ اتصال";
+            indicator.style.color = "red";
+          }
+        }
+      }
+
+      async function loadFromCloud() {
+        try {
+          const res = await fetch(DB_URL);
+          const data = await res.json();
+          if (data) {
+            stock = data.stock || {};
+            logs = data.logs || [];
+            settings = data.settings || settings;
+            passwords = data.passwords || passwords;
+            if (!passwords.client_passwords) passwords.client_passwords = {};
+            saveLocally();
+            render();
+            return true;
+          }
+        } catch (e) {
+          console.error("Cloud Load Error");
+        }
+        return false;
+      }
+
+      function saveLocally() {
+        localStorage.setItem("f_stk_v10", JSON.stringify(stock));
+        localStorage.setItem("f_lgs_v10", JSON.stringify(logs));
+        localStorage.setItem("f_settings_v10", JSON.stringify(settings));
+        localStorage.setItem("f_pass_v10", JSON.stringify(passwords));
+      }
+
+      function switchTab(tab) {
+        document.getElementById("salesSide").style.display =
+          tab === "sales" ? "block" : "none";
+        document.getElementById("salesTable").style.display =
+          tab === "sales" ? "block" : "none";
+        document.getElementById("factorySide").style.display =
+          tab === "factory" ? "block" : "none";
+        document.getElementById("factoryTable").style.display =
+          tab === "factory" ? "block" : "none";
+        document
+          .getElementById("tab1")
+          .classList.toggle("active", tab === "sales");
+        document
+          .getElementById("tab2")
+          .classList.toggle("active", tab === "factory");
+      }
+
+      async function login() {
+        let u = document.getElementById("userInp").value,
+          p = document.getElementById("passInp").value;
+        await loadFromCloud();
+        if (u === "admin" && p === passwords.admin) currentUser = "admin";
+        else if (u === "user" && p === passwords.staff) currentUser = "staff";
+        else if (
+          passwords.client_passwords &&
+          passwords.client_passwords[u] === p
+        )
+          ((currentUser = "staff"),
+            (document.getElementById("accName").value = u));
+        else return alert("بيانات خاطئة");
+        document.getElementById("loginOverlay").style.display = "none";
+        document.getElementById("mainApp").style.display = "block";
+        if (currentUser === "admin")
+          document
+            .querySelectorAll(".admin-only")
+            .forEach(
+              (el) =>
+                (el.style.display =
+                  el.tagName === "DIV" ? "block" : "table-cell"),
+            );
+        document.getElementById("roleTag").innerText =
+          currentUser === "admin" ? "المدير" : "الموظف/العميل";
+        if (settings.logo)
+          document.getElementById("logoPreview").src = settings.logo;
+        render();
+      }
+
+      function render() {
+        document.getElementById("facName").value = settings.name;
+        const iList = document.getElementById("itemsList");
+        iList.innerHTML = "";
+        const cList = document.getElementById("clientsList");
+        cList.innerHTML = "";
+        const sel = document.getElementById("itemSel");
+        sel.innerHTML = '<option value="">اختر صنفاً</option>';
+        const stBody = document.querySelector("#stockTableBody");
+        stBody.innerHTML = "";
+
+        for (let x in stock) {
+          iList.innerHTML += `<option value="${x}">`;
+          sel.innerHTML += `<option value="${x}">${x}</option>`;
+          stBody.innerHTML += `<tr class="clickable-row"><td>${x}</td><td><b>${stock[x].q}</b></td>${currentUser === "admin" ? `<td>${stock[x].c}</td><td><button onclick="event.stopPropagation(); delItem('${x}')" style="background:red; padding:2px 8px">🗑️</button></td>` : ""}</tr>`;
+        }
+
+        let tempBalMap = {};
+        logs.forEach((l) => {
+          if (!tempBalMap.hasOwnProperty(l.name)) {
+            tempBalMap[l.name] = 0;
+            cList.innerHTML += `<option value="${l.name}">`;
+          }
+        });
+
+        const qSearch = document.getElementById("search").value.toLowerCase();
+        const tbody = document.getElementById("logsBody");
+        tbody.innerHTML = "";
+        let tSales = 0,
+          tProf = 0,
+          tExp = 0,
+          tRec = 0,
+          globalDebt = 0;
+
+        logs.forEach((l) => {
+          if (l.status === "مقبول") {
+            if (!l.type.includes("صرف")) {
+              tempBalMap[l.name] =
+                (tempBalMap[l.name] || 0) +
+                (parseFloat(l.debit) || 0) -
+                (parseFloat(l.credit) || 0);
+            }
+            if (l.type.includes("بيع")) tSales += parseFloat(l.debit) || 0;
+            tProf += l.profit || 0;
+            tExp += l.expense || 0;
+            tRec += l.received || 0;
+          }
+        });
+
+        for (let n in tempBalMap)
+          if (tempBalMap[n] > 0.5) globalDebt += tempBalMap[n];
+
+        logs.forEach((l, index) => {
+          let matchesSearch =
+            !qSearch ||
+            l.name.toLowerCase().includes(qSearch) ||
+            l.type.toLowerCase().includes(qSearch);
+          if (qSearch === "debt_only") matchesSearch = tempBalMap[l.name] > 0.5;
+
+          if (matchesSearch) {
+            let badgeClass =
+              l.status === "مقبول" ? "badge-success" : "badge-warning";
+            let currentStatus = l.status || "قيد الانتظار";
+
+            tbody.innerHTML += `<tr>
+                    <td>${l.date.split(",")[0]}</td>
+                    <td class="font-bold text-primary">${l.type}</td>
+                    <td>${l.item || "-"}</td>
+                    <td><span class="clickable-name" onclick="filterByName('${l.name}')">${l.name}</span></td>
+                    <td style="color:var(--secondary); font-weight:700">${l.debit || "-"}</td>
+                    <td style="color:var(--success); font-weight:700">${l.credit || "-"}</td>
+                    <td><span class="badge ${badgeClass}">${currentStatus}</span></td>
+                    <td style="display:flex; gap:5px; justify-content:center;">
+                        ${currentUser === "admin" && currentStatus === "قيد الانتظار" ? `<button class="btn-action btn-success" onclick="approveOrder(${index})">✅</button>` : ""}
+                        <button class="btn-action btn-outline" onclick="printInvoice(${l.id})">📄</button>
+                        ${currentUser === "admin" ? `<button class="btn-action btn-warning" onclick="startEditLog(${index})">✏️</button>` : ""}
+                        <button class="btn-action btn-danger" onclick="deleteLog(${index})">🗑️</button>
+                    </td>
+                </tr>`;
+          }
+        });
+        if (currentUser === "admin") {
+          document.getElementById("s_sales").innerText = tSales.toFixed(2);
+          document.getElementById("s_expenses").innerText = tExp.toFixed(2);
+          document.getElementById("s_received").innerText = tRec.toFixed(2);
+          document.getElementById("s_debts").innerText = globalDebt.toFixed(2);
+          document.getElementById("s_profit").innerText = (
+            tProf - tExp
+          ).toFixed(2);
+        }
+      }
+
+      function addInvoice() {
+        let name = document.getElementById("accName").value;
+        let type = document.getElementById("accType").value;
+        let item = document.getElementById("itemSel").value;
+        let qty = parseInt(document.getElementById("accQty").value);
+        let price = parseFloat(document.getElementById("accPrice").value);
+        if (!name || !item || isNaN(qty) || isNaN(price))
+          return alert("أكمل البيانات");
+        let status = "قيد الانتظار";
+        let total = qty * price;
+        const transactionId = Date.now();
+        const finalCart =
+          cart.length > 0 ? cart : [{ item, qty, price, total }];
+
+        finalCart.forEach((cItem) => {
+          logs.push({
+            id: transactionId,
+            date: new Date().toLocaleString("en-GB"),
+            name,
+            type: "حركة " + type,
+            item: cItem.item,
+            qty: cItem.item.includes("سند") ? 1 : cItem.qty,
+            price: cItem.price,
+            debit: type === "بيع" ? cItem.total : 0,
+            credit: type === "شراء" ? cItem.total : 0,
+            status: status,
+          });
+        });
+
+        cart = [];
+        document.getElementById("cartArea").style.display = "none";
+        cancelEdit();
+        save();
+      }
+
+      function addItemToCart() {
+        let item = document.getElementById("itemSel").value;
+        let qty = parseInt(document.getElementById("accQty").value);
+        let price = parseFloat(document.getElementById("accPrice").value);
+        if (!item || isNaN(qty) || isNaN(price))
+          return alert("أكمل بيانات الصنف");
+
+        cart.push({ item, qty, price, total: qty * price });
+        renderCart();
+        document.getElementById("accQty").value = "";
+        document.getElementById("accPrice").value = "";
+      }
+
+      function renderCart() {
+        const area = document.getElementById("cartArea");
+        const list = document.getElementById("cartList");
+        const totalDiv = document.getElementById("cartTotal");
+
+        if (cart.length === 0) {
+          area.style.display = "none";
+          return;
+        }
+
+        area.style.display = "block";
+        list.innerHTML = "";
+        let total = 0;
+        cart.forEach((item, index) => {
+          total += item.total;
+          list.innerHTML += `<li style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; padding:2px 0;">
+            <span>${item.item} (${item.qty} × ${item.price}) = ${item.total.toFixed(2)}</span>
+            <button onclick="removeFromCart(${index})" style="background:red; width:auto; padding:2px 5px; font-size:10px;">✕</button>
+          </li>`;
+        });
+        totalDiv.innerText = "إجمالي القائمة: " + total.toFixed(2);
+      }
+
+      function removeFromCart(index) {
+        cart.splice(index, 1);
+        renderCart();
+      }
+
+      function approveOrder(index) {
+        if (currentUser !== "admin") return alert("صلاحية المدير فقط");
+        let l = logs[index];
+        if (l.status === "مقبول") return;
+        if (l.type.includes("بيع")) {
+          if (!stock[l.item] || stock[l.item].q < l.qty)
+            return alert("المخزن لا يكفي لقبول الطلب");
+          stock[l.item].q -= l.qty;
+          let cost = stock[l.item]?.c || 0;
+          l.profit = l.debit - l.qty * cost;
+        } else {
+          if (!stock[l.item]) stock[l.item] = { q: 0, c: l.price };
+          stock[l.item].q += l.qty;
+          l.profit = 0;
+        }
+        l.status = "مقبول";
+        alert("تم قبول العملية وتحديث المخزن بنجاح");
+        save();
+      }
+
+      function save() {
+        saveLocally();
+        syncToCloud();
+        render();
+      }
+
+      function deleteLog(index) {
+        if (confirm("حذف؟")) {
+          let l = logs[index];
+          if (l.status === "مقبول") {
+            if (l.type.includes("بيع") && stock[l.item])
+              stock[l.item].q += l.qty;
+            if (l.type.includes("شراء") && stock[l.item])
+              stock[l.item].q -= l.qty;
+          }
+          logs.splice(index, 1);
+          save();
+        }
+      }
+
+      function addVoucher(v) {
+        let n = document.getElementById("v_name").value,
+          a = parseFloat(document.getElementById("v_amount").value),
+          r = document.getElementById("v_reason").value;
+        if (!n || isNaN(a)) return;
+        logs.push({
+          id: Date.now(),
+          date: new Date().toLocaleString("en-GB"),
+          name: n,
+          type: "سند " + v,
+          item: r || "سند " + v,
+          debit: v === "صرف" ? a : 0,
+          credit: v === "قبض" ? a : 0,
+          received: v === "قبض" ? a : -a,
+          expense: v === "صرف" ? a : 0,
+          status: "مقبول",
+        });
+        document.getElementById("v_amount").value = "";
+        document.getElementById("v_reason").value = "";
+        save();
+      }
+      function addOpeningBalance() {
+        let n = document.getElementById("start_name").value,
+          a = parseFloat(document.getElementById("start_amount").value);
+        if (!n || isNaN(a)) return;
+        logs.push({
+          id: Date.now(),
+          date: new Date().toLocaleString("en-GB"),
+          name: n,
+          type: "رصيد افتتاحي",
+          debit: a,
+          credit: 0,
+          status: "مقبول",
+        });
+        save();
+      }
+      function logout() {
+        location.reload();
+      }
+      function cancelEdit() {
+        document.getElementById("editIndex").value = "-1";
+        document.getElementById("accName").value = "";
+        document.getElementById("accQty").value = "";
+        document.getElementById("accPrice").value = "";
+        document.getElementById("formTitle").innerText = "📝 حركة بيع / شراء";
+        document.getElementById("mainActionBtn").innerText = "إصدار الحركة";
+        document.getElementById("cancelEditBtn").style.display = "none";
+      }
+      function saveSettings() {
+        settings.name = document.getElementById("facName").value;
+        saveLocally();
+        syncToCloud();
+      }
+      function setGlobalSearch(v) {
+        document.getElementById("search").value = v;
+        render();
+      }
+      function filterByName(n) {
+        setGlobalSearch(n);
+      }
+      function addStock() {
+        let n = document.getElementById("st_name").value,
+          q = parseInt(document.getElementById("st_qty").value),
+          c = parseFloat(document.getElementById("st_cost").value);
+        if (!n || isNaN(q)) return;
+        if (stock[n]) {
+          stock[n].q += q;
+          if (!isNaN(c) && c > 0) stock[n].c = c;
+        } else {
+          stock[n] = { q: q, c: c || 0 };
+        }
+        save();
+      }
+      function uploadLogo() {
+        let file = document.getElementById("logoInp").files[0];
+        let reader = new FileReader();
+        reader.onload = (e) => {
+          settings.logo = e.target.result;
+          document.getElementById("logoPreview").src = settings.logo;
+          saveSettings();
+        };
+        reader.readAsDataURL(file);
+      }
+      function delItem(x) {
+        if (confirm("حذف الصنف من المخزن؟")) {
+          delete stock[x];
+          save();
+        }
+      }
+
+      function printInvoice(id) {
+        let items = logs.filter((x) => x.id === id);
+        if (items.length === 0) return;
+        let l = items[0];
+        document.getElementById("p_facName").innerText = settings.name;
+        document.getElementById("p_reportType").innerText =
+          "فاتورة - " + (l.status || "قيد الانتظار");
+        document.getElementById("p_logo").src = settings.logo || "";
+        document.getElementById("p_details").innerHTML =
+          `<b>التاريخ:</b> ${l.date}<br><b>العميل:</b> ${l.name}`;
+
+        let rows = "";
+        let total = 0;
+        items.forEach((item) => {
+          let rowTotal = parseFloat(item.debit) || parseFloat(item.credit);
+          total += rowTotal;
+          rows += `<tr><td>${item.item || item.type}</td><td>${item.qty || 1}</td><td>${item.price || rowTotal}</td><td>${rowTotal.toFixed(2)}</td></tr>`;
+        });
+
+        document.getElementById("p_table").innerHTML =
+          `<thead><tr><th>البيان</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>${rows}</tbody>`;
+        document.getElementById("p_footer").innerHTML =
+          `<h2>الإجمالي: ${total.toFixed(2)}</h2>`;
+        window.print();
+      }
+
+      function printStatement(mode) {
+        const searchVal = document.getElementById("search").value.trim();
+        if (mode === "detailed" && !searchVal)
+          return alert("يرجى اختيار عميل أو البحث عن اسم لطباعة كشف تفصيلي");
+
+        document.getElementById("p_facName").innerText = settings.name;
+        document.getElementById("p_logo").src = settings.logo || "";
+        document.getElementById("p_reportType").innerText =
+          mode === "detailed"
+            ? `كشف حساب تفصيلي: ${searchVal}`
+            : "كشف الحساب العام لجميع العملاء";
+        document.getElementById("p_details").innerHTML =
+          `تاريخ الاستخراج: ${new Date().toLocaleDateString("ar-LY")}`;
+
+        let html = "";
+        if (mode === "detailed") {
+          html = `<thead><tr><th>التاريخ</th><th>البيان</th><th>مدين (+)</th><th>دائن (-)</th><th>الرصيد</th></tr></thead><tbody>`;
+          let runningBalance = 0;
+          logs
+            .filter((l) => l.name.includes(searchVal))
+            .forEach((l) => {
+              if (l.status === "مقبول")
+                runningBalance +=
+                  (parseFloat(l.debit) || 0) - (parseFloat(l.credit) || 0);
+              html += `<tr>
+                    <td>${l.date.split(",")[0]}</td>
+                    <td>${l.item || l.type}</td>
+                    <td style="color:red">${l.debit || "-"}</td>
+                    <td style="color:green">${l.credit || "-"}</td>
+                    <td style="font-weight:bold">${l.status === "مقبول" ? runningBalance.toFixed(2) : "معلق"}</td>
+                </tr>`;
+            });
+          html += `</tbody>`;
+          document.getElementById("p_footer").innerHTML =
+            `<h2>صافي الرصيد الحالي: ${runningBalance.toFixed(2)}</h2>`;
+        } else {
+          html = `<thead><tr><th>الاسم</th><th>إجمالي مدين</th><th>إجمالي دائن</th><th>الرصيد النهائي</th></tr></thead><tbody>`;
+          let balances = {};
+          logs.forEach((l) => {
+            if (!balances[l.name]) balances[l.name] = { d: 0, c: 0 };
+            if (l.status === "مقبول") {
+              balances[l.name].d += parseFloat(l.debit) || 0;
+              balances[l.name].c += parseFloat(l.credit) || 0;
+            }
+          });
+          let totalAll = 0;
+          for (let name in balances) {
+            let bal = balances[name].d - balances[name].c;
+            totalAll += bal;
+            html += `<tr><td>${name}</td><td>${balances[name].d.toFixed(2)}</td><td>${balances[name].c.toFixed(2)}</td><td style="font-weight:bold">${bal.toFixed(2)}</td></tr>`;
+          }
+          html += `</tbody>`;
+          document.getElementById("p_footer").innerHTML =
+            `<h2>إجمالي ديون العملاء: ${totalAll.toFixed(2)}</h2>`;
+        }
+        document.getElementById("p_table").innerHTML = html;
+        window.print();
+      }
+
+      function updatePassword(role) {
+        if (role === "admin") {
+          let newPass = document.getElementById("newAdminPass").value;
+          if (!newPass) return alert("يرجى إدخال كلمة المرور الجديدة للمدير");
+          passwords.admin = newPass;
+          alert("تم تحديث كلمة مرور المدير بنجاح");
+          document.getElementById("newAdminPass").value = "";
+        } else if (role === "staff") {
+          let targetUser = document.getElementById("accName").value; // يأخذ الاسم المكتوب في خانة العميل
+          let newPass = document.getElementById("newStaffPass").value;
+
+          if (!newPass) return alert("يرجى إدخال كلمة المرور الجديدة");
+
+          if (targetUser && targetUser !== "") {
+            if (!passwords.client_passwords) passwords.client_passwords = {};
+            passwords.client_passwords[targetUser] = newPass;
+            alert(`تم تحديث كلمة مرور العميل: ${targetUser}`);
+          } else {
+            passwords.staff = newPass;
+            alert("تم تحديث كلمة مرور الموظف العامة بنجاح");
+          }
+          document.getElementById("newStaffPass").value = "";
+        }
+        save();
+      }
+
+      window.onload = async () => {
+        const cloudOk = await loadFromCloud();
+        document.getElementById("cloudStatus").innerText = cloudOk
+          ? "تم تحديث البيانات من السحابة بنجاح"
+          : "تعذر الاتصال بالسحابة";
+      };
+    </script>
+  </body>
+</html>
