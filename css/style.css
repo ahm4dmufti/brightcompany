@@ -42,7 +42,8 @@ body {
   background: var(--surface);
   padding: 40px;
   border-radius: var(--radius);
-  width: 380px;
+  width: 90%;
+  max-width: 380px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
   text-align: center;
 }
@@ -142,6 +143,13 @@ body {
   display: grid;
   grid-template-columns: 380px 1fr;
   gap: 30px;
+}
+
+@media (max-width: 1024px) {
+  .grid-main {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
 }
 
 .card {
@@ -353,4 +361,56 @@ tr:hover td {
 }
 .font-bold {
   font-weight: 800;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .header-controls {
+    flex-direction: column;
+    gap: 15px;
+    text-align: center;
+  }
+
+  .nav-tabs {
+    flex-wrap: wrap;
+  }
+
+  .nav-tabs button {
+    font-size: 13px;
+    padding: 10px;
+  }
+
+  .stats-bar {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .card {
+    padding: 15px;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  input,
+  select,
+  button {
+    padding: 10px 14px;
+  }
+
+  .flex-row {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-item {
+    padding: 12px;
+  }
 }
